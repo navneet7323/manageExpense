@@ -1,20 +1,16 @@
-const { Sequelize } = require("sequelize");
 
-const sequelize = new Sequelize(
-  process.env.DB_NAME,
-  process.env.DB_USER,
-  process.env.DB_PASSWORD,
-  {
-    host: process.env.DB_HOST,
-    dialect: "mysql",
-    logging: false,
-    pool: {
-      max: 5,
-      min: 0,
-      acquire: 30000,
-      idle: 10000,
-    },
-  },
-);
+require("dotenv").config();
 
-module.exports = sequelize;
+const mongoose = require("mongoose");
+
+const connectDB = async () => {
+    const mongoUri = process.env.MONGO_URI;
+
+    if (!mongoUri) {
+        throw new Error("MONGO_URI is not configured");
+    }
+
+    await mongoose.connect(mongoUri);
+};
+
+module.exports = connectDB;

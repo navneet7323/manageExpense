@@ -1,6 +1,4 @@
-const { fn, col, literal } = require("sequelize");
 const Expense = require("../models/Expense");
-const User = require("../models/User");
 
 // ======================================================
 // GET LEADERBOARD
@@ -8,23 +6,35 @@ const User = require("../models/User");
 
 const getLeaderboard = async (req, res) => {
   try {
-    const leaderboard = await Expense.findAll({
-      attributes: [
-        // User ID
-        "userId",
-        // SUM(amount)
-        [fn("SUM", col("amount")), "totalExpense"],
-      ],
-
-      include: [
-        {
-          model: User,
-          attributes: ["id", "name"],
+    const leaderboard = await Expense.aggregate([
+      {
+        $group: {
+          _id: "$userId",
+          totalExpense: { $sum: "$amount" },
         },
-      ],
-      group: ["userId", "User.id", "User.name"],
-      order: [[literal("totalExpense"), "DESC"]],
-    });
+      },
+      {
+        $lookup: {
+          from: "users",
+          localField: "_id",
+          foreignField: "_id",
+          as: "User",
+        },
+      },
+      { $unwind: "$User" },
+      {
+        $project: {
+          _id: 0,
+          userId: "$_id",
+          totalExpense: 1,
+          User: {
+            id: "$User._id",
+            name: "$User.name",
+          },
+        },
+      },
+      { $sort: { totalExpense: -1 } },
+    ]);
 
     res.status(200).json({
       success: true,

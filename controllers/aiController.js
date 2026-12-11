@@ -6,6 +6,10 @@ const ai = new GoogleGenAI({
 
 const allowedCategories = [
   "Food",
+  "Fuel",
+  "Drink",
+  "Electricity",
+  "Movie",
   "Travel",
   "Shopping",
   "Entertainment",
@@ -28,7 +32,7 @@ const categorizeExpense = async (req, res) => {
     }
 
     const response = await ai.models.generateContent({
-      model: "gemini-3.6-flash",
+      model: "gemini-3.5-flash-lite",
       contents: `Categorize this expense: "${description}"`,
       config: {
         systemInstruction: "You are an expense categorization assistant.",
@@ -41,7 +45,11 @@ const categorizeExpense = async (req, res) => {
       },
     });
 
-    const category = response.text?.trim() || "Other";
+    const category = response.text?.trim();
+
+    if (!allowedCategories.includes(category)) {
+      throw new Error("Gemini returned an unsupported category");
+    }
 
     return res.status(200).json({
       success: true,

@@ -8,7 +8,7 @@ const createCashfreeOrder = async (req, res) => {
   try {
     const userId = req.body.userId;
     // Find user
-    const user = await User.findByPk(userId);
+    const user = await User.findById(userId);
     if (!user) {
       return res.status(404).json({
         success: false,
@@ -101,7 +101,7 @@ const verifyCashfreePayment = async (req, res) => {
     // Find user
     // ----------------------------------------------
 
-    const user = await User.findByPk(userId);
+    const user = await User.findById(userId);
 
     if (!user) {
       return res.status(404).json({
@@ -205,7 +205,7 @@ const cashOnDelivery = async (req, res) => {
       });
     }
 
-    const user = await User.findByPk(userId);
+    const user = await User.findById(userId);
     if (!user) {
       return res.status(404).json({
         success: false,

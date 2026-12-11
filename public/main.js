@@ -187,16 +187,20 @@ async function handleFormSubmit(event) {
   let category = event.target.category.value;
 
   try {
-    try {
-      const aiResponse = await axios.post(`${API_URL}ai/categorize`, {
-        description: description,
-      });
-      if (aiResponse.data?.category) {
-        category = aiResponse.data.category;
-        event.target.category.value = category;
+    if (category === "Auto") {
+      try {
+        const aiResponse = await axios.post(`${API_URL}ai/categorize`, {
+          description: description,
+        });
+        if (aiResponse.data?.category) {
+          category = aiResponse.data.category;
+          event.target.category.value = category;
+        }
+      } catch (aiErr) {
+        console.warn("AI categorization fallback:", aiErr.message);
+        category = "Other";
+        event.target.category.value = "Other";
       }
-    } catch (aiErr) {
-      console.warn("AI categorization fallback:", aiErr.message);
     }
 
     const expenseDetails = {

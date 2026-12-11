@@ -1,44 +1,48 @@
-const { DataTypes } = require("sequelize");
-const sequelize = require("../config/database");
+const mongoose = require("mongoose");
 
-const User = sequelize.define(
-  "User",
+const userSchema = new mongoose.Schema(
   {
-    id: {
-      type: DataTypes.INTEGER,
-      autoIncrement: true,
-      primaryKey: true,
-    },
     name: {
-      type: DataTypes.STRING,
-      allowNull: false,
+      type: String,
+      required: true,
+      trim: true,
     },
     email: {
-      type: DataTypes.STRING,
-      allowNull: false,
+      type: String,
+      required: true,
       unique: true,
+      lowercase: true,
+      trim: true,
     },
     password: {
-      type: DataTypes.STRING,
-      allowNull: false,
+      type: String,
+      required: true,
     },
     isPremium: {
-      type: DataTypes.BOOLEAN,
-      defaultValue: false,
+      type: Boolean,
+      default: false,
     },
     resetToken: {
-      type: DataTypes.STRING,
-      allowNull: true,
+      type: String,
+      default: null,
     },
     resetTokenExpiry: {
-      type: DataTypes.BIGINT,
-      allowNull: true,
+      type: Number,
+      default: null,
     },
   },
   {
-    tableName: "users",
     timestamps: true,
+    toJSON: {
+      virtuals: true,
+      transform: (_document, result) => {
+        delete result._id;
+        delete result.__v;
+        delete result.password;
+        return result;
+      },
+    },
   },
 );
 
-module.exports = User;
+module.exports = mongoose.model("User", userSchema);

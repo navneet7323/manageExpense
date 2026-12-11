@@ -3,7 +3,6 @@ const User = require("../models/User");
 const crypto = require("crypto");
 const jwt = require("jsonwebtoken");
 const jwtSecret = require("../config/jwt");
-const { Op } = require("sequelize");
 const { sendResetEmail } = require("../services/nodeMailService");
 
 const signup = async (req, res) => {
@@ -16,11 +15,7 @@ const signup = async (req, res) => {
       });
     }
     // Check if user already exists
-    const existingUser = await User.findOne({
-      where: {
-        email: email,
-      },
-    });
+    const existingUser = await User.findOne({ email });
     if (existingUser) {
       return res.status(409).json({
         message: "User already exists",
@@ -61,11 +56,7 @@ const login = async (req, res) => {
       });
     }
     // Find user by email
-    const user = await User.findOne({
-      where: {
-        email: email,
-      },
-    });
+    const user = await User.findOne({ email });
     // User not found
     if (!user) {
       return res.status(401).json({
@@ -113,7 +104,7 @@ const login = async (req, res) => {
 const forgotPassword = async (req, res) => {
   try {
     const { email } = req.body;
-    const user = await User.findOne({ where: { email } });
+    const user = await User.findOne({ email });
     if (!user) {
       return res
         .status(200)
@@ -143,16 +134,12 @@ const resetPassword = async (req, res) => {
     const { token, newPassword } = req.body;
 
     // 1. Find user with this token AND ensure it hasn't expired
-    // The exact query syntax depends on if you use Sequelize (Op.gt) or Mongoose ($gt)
     const user = await User.findOne({
-      where: {
-        resetToken: token,
-        // Sequelize syntax for expiry > Date.now()
-        // resetTokenExpiry: { [Op.gt]: Date.now() }
-      },
+      resetToken: token,
+      resetTokenExpiry: { $gt: Date.now() },
     });
 
-    if (!user || user.resetTokenExpiry < Date.now()) {
+    if (!user) {
       return res
         .status(400)
         .json({ message: "Invalid or expired reset token" });

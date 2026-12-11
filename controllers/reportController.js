@@ -5,10 +5,7 @@ const downloadPDFReport = async (req, res) => {
   try {
     const userId = req.user?.id || req.user?.userId;
 
-    const expenses = await Expense.findAll({
-      where: { userId },
-      order: [["createdAt", "DESC"]],
-    });
+    const expenses = await Expense.find({ userId }).sort({ createdAt: -1 });
 
     if (!expenses || expenses.length === 0) {
       return res.status(404).json({

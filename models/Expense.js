@@ -1,29 +1,39 @@
-const { DataTypes } = require("sequelize");
-const sequelize = require("../config/database");
+const mongoose = require("mongoose");
 
-const Expense = sequelize.define("Expense", {
-  id: {
-    type: DataTypes.INTEGER,
-    autoIncrement: true,
-    primaryKey: true,
-    allowNull: false,
+const expenseSchema = new mongoose.Schema(
+  {
+    amount: {
+      type: Number,
+      required: true,
+    },
+    description: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    category: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    userId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+      index: true,
+    },
   },
-  amount: {
-    type: DataTypes.DOUBLE,
-    allowNull: false,
+  {
+    timestamps: true,
+    toJSON: {
+      virtuals: true,
+      transform: (_document, result) => {
+        delete result._id;
+        delete result.__v;
+        return result;
+      },
+    },
   },
-  description: {
-    type: DataTypes.STRING,
-    allowNull: false,
-  },
-  category: {
-    type: DataTypes.STRING,
-    allowNull: false,
-  },
-  userId: {
-    type: DataTypes.INTEGER,
-    allowNull: false
-  }
-});
+);
 
-module.exports = Expense;
+module.exports = mongoose.model("Expense", expenseSchema);
