@@ -1,3 +1,8 @@
+const res = await fetch(`${API_BASE_URL}/api/auth/login`, {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ email, password }),
+});
 const loginForm = document.querySelector("form");
 
 loginForm.addEventListener("submit", async (event) => {
